@@ -1,0 +1,9 @@
+{
+  "state": {
+    "log_entries": [
+      {"timestamp": "2026-06-01T09:00:00Z", "message": "google.auth.exceptions.RefreshError: invalid_grant: Token has been expired or revoked", "severity": "warning"},
+      {"timestamp": "2026-06-01T09:00:01Z", "message": "mailer credentials expired — login code send failed", "severity": "warning"},
+      {"timestamp": "2026-06-01T09:05:00Z", "message": "GET /healthz returned 200 OK", "severity": "info"}
+    ]
+  }
+}

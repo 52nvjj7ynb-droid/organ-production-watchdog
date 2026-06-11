@@ -1,0 +1,9 @@
+{
+  "state": {
+    "log_entries": [
+      {"timestamp": "2026-06-11T07:00:00Z", "message": "GET /healthz returned 200 OK in 4ms", "severity": "info"},
+      {"timestamp": "2026-06-11T07:00:30Z", "message": "POST /interview/42/answer 302 in 180ms", "severity": "info"},
+      {"timestamp": "2026-06-11T07:01:00Z", "message": "worker.py conductor tick complete, 0 jobs", "severity": "info"}
+    ]
+  }
+}

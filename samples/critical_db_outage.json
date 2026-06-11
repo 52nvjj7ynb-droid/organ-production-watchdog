@@ -1,0 +1,11 @@
+{
+  "state": {
+    "log_entries": [
+      {"timestamp": "2026-05-20T03:14:00Z", "message": "psycopg2.OperationalError: could not connect to server: postgres.railway.internal unreachable", "severity": "error"},
+      {"timestamp": "2026-05-20T03:14:02Z", "message": "psycopg2.OperationalError: could not connect to server: connection timed out", "severity": "error"},
+      {"timestamp": "2026-05-20T03:14:05Z", "message": "[CRITICAL] WORKER TIMEOUT (pid:42)", "severity": "critical"},
+      {"timestamp": "2026-05-20T03:14:06Z", "message": "gunicorn worker process exited unexpectedly", "severity": "error"},
+      {"timestamp": "2026-05-20T03:14:10Z", "message": "GET /dashboard returned status=503", "severity": "warning"}
+    ]
+  }
+}
