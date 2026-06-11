@@ -1,0 +1,13 @@
+{
+  "inputs": [
+    {"name": "log_entries", "type": "array", "required": true}
+  ],
+  "outputs": [
+    {"name": "incidents", "type": "array"},
+    {"name": "incident_count", "type": "integer"},
+    {"name": "critical_count", "type": "integer"},
+    {"name": "warning_count", "type": "integer"},
+    {"name": "has_critical", "type": "boolean"},
+    {"name": "recommendation", "type": "string"}
+  ]
+}

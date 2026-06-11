@@ -165,3 +165,90 @@ def test_samples_run_clean():
             payload = json.load(f)
         r = organ.decide(payload["state"], payload.get("context"))
         _assert_envelope(r)
+
+
+# --- ports.json conformance ------------------------------------------
+
+def test_check_ports_passes():
+    proc = subprocess.run(
+        [sys.executable, os.path.join(HERE, "check_ports.py")],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+
+
+def test_ports_types_in_vocabulary():
+    with open(os.path.join(HERE, "ports.json")) as f:
+        ports = json.load(f)
+    with open(os.path.join(HERE, "types.json")) as f:
+        vocab = json.load(f)["types"]
+    for p in ports["inputs"] + ports["outputs"]:
+        assert p["type"] in vocab
+
+
+# --- negative tests: the ports check must actually catch drift --------
+
+def _run_check_ports(tmp_path):
+    """Copy organ.py + types.json + samples into tmp_path with whatever
+    ports.json / organ.py the caller wrote, run check_ports.py there."""
+    import shutil
+    shutil.copy(os.path.join(HERE, "check_ports.py"), tmp_path / "check_ports.py")
+    return subprocess.run(
+        [sys.executable, str(tmp_path / "check_ports.py")],
+        capture_output=True, text=True, cwd=str(tmp_path),
+    )
+
+
+def _scaffold(tmp_path):
+    import shutil
+    shutil.copy(os.path.join(HERE, "organ.py"), tmp_path / "organ.py")
+    shutil.copy(os.path.join(HERE, "types.json"), tmp_path / "types.json")
+    (tmp_path / "samples").mkdir()
+    shutil.copy(
+        os.path.join(HERE, "samples", "critical_db_outage.json"),
+        tmp_path / "samples" / "critical_db_outage.json",
+    )
+
+
+def test_check_ports_rejects_undeclared_input(tmp_path):
+    _scaffold(tmp_path)
+    bad = {
+        "inputs": [{"name": "wrong_key", "type": "array", "required": True}],
+        "outputs": [
+            {"name": "incidents", "type": "array"},
+            {"name": "incident_count", "type": "integer"},
+            {"name": "critical_count", "type": "integer"},
+            {"name": "warning_count", "type": "integer"},
+            {"name": "has_critical", "type": "boolean"},
+            {"name": "recommendation", "type": "string"},
+        ],
+    }
+    (tmp_path / "ports.json").write_text(json.dumps(bad))
+    assert _run_check_ports(tmp_path).returncode == 1
+
+
+def test_check_ports_rejects_missing_output(tmp_path):
+    _scaffold(tmp_path)
+    bad = {
+        "inputs": [{"name": "log_entries", "type": "array", "required": True}],
+        "outputs": [{"name": "incidents", "type": "array"}],
+    }
+    (tmp_path / "ports.json").write_text(json.dumps(bad))
+    assert _run_check_ports(tmp_path).returncode == 1
+
+
+def test_check_ports_rejects_unknown_type(tmp_path):
+    _scaffold(tmp_path)
+    bad = {
+        "inputs": [{"name": "log_entries", "type": "list_of_logs", "required": True}],
+        "outputs": [
+            {"name": "incidents", "type": "array"},
+            {"name": "incident_count", "type": "integer"},
+            {"name": "critical_count", "type": "integer"},
+            {"name": "warning_count", "type": "integer"},
+            {"name": "has_critical", "type": "boolean"},
+            {"name": "recommendation", "type": "string"},
+        ],
+    }
+    (tmp_path / "ports.json").write_text(json.dumps(bad))
+    assert _run_check_ports(tmp_path).returncode == 1

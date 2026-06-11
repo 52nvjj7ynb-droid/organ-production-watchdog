@@ -61,9 +61,34 @@ Output:
 (warnings only) / `all_clear` (none). Fail-safe: malformed / empty `state`
 returns `all_clear`, never a confident-wrong page.
 
+## Connection standard (ports.json)
+
+`ports.json` declares the organ's typed inputs/outputs per the orchestrator
+connection standard:
+
+- **inputs**: `log_entries` (`array`, required)
+- **outputs**: `incidents` (`array`), `incident_count` (`integer`),
+  `critical_count` (`integer`), `warning_count` (`integer`),
+  `has_critical` (`boolean`), `recommendation` (`string`)
+
+`context` keys (`fivexx_spike_threshold`, `fivexx_spike_window_seconds`) are
+run-config knobs, **not** ports.
+
+`check_ports.py` (wired into the conformance workflow) asserts: ports.json
+parses, every type is in the vocabulary, `decide()` reads exactly the declared
+input names from `state`, and writes exactly the declared output names under
+`output`.
+
+> **Type vocabulary is vendored.** The standard maps every port to a type in
+> `Data-Flow-Advisory/orchestrator@feat/drift-gate/types.json`, which returned
+> 404 at build time (2026-06-11). `types.json` here vendors the JSON-primitive
+> subset the ports use so conformance is self-contained; reconcile the type
+> names against the canonical vocabulary once that ref is reachable.
+
 ## Run
 
 ```bash
+python3 check_ports.py          # ports conformance
 python -m pytest -v             # unit tests
 ORGAN_INPUT=samples/critical_db_outage.json python3 organ.py
 ```
